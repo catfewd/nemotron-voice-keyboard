@@ -81,44 +81,16 @@ if [ ! -d "libs/onnxruntime" ]; then
     unzip -q -o libs/onnxruntime.aar -d libs/onnxruntime
 fi
 
-# Generate Cargo Config
-# Always regenerate to ensure correct flags for 16KB page size
-echo "Generating .cargo/config.toml..."
-mkdir -p .cargo
-
-# Get absolute path to NDK and Project
-NDK_ABS=$(cd "$NDK" && pwd)
-PROJ_ABS=$(pwd)
-ORT_ABS="$PROJ_ABS/libs/onnxruntime"
-
-# Verify NDK structure for clang
-CLANG_BIN="$NDK_ABS/toolchains/llvm/prebuilt/linux-x86_64/bin"
-if [ ! -d "$CLANG_BIN" ]; then
-    echo "Error: Could not find NDK toolchain binaries at $CLANG_BIN"
+# --- 1. Build/use native C backend ---
+echo "--- Building/using native C backend ---"
+if [ -n "${ANDROID_NDK_HOME:-}" ] && [ -x "${ANDROID_NDK_HOME}/ndk-build" ]; then
+    "${ANDROID_NDK_HOME}/ndk-build" NDK_PROJECT_PATH="$(pwd)/native/parakeet_c_backend" APP_BUILD_SCRIPT="$(pwd)/native/parakeet_c_backend/Android.mk" NDK_APPLICATION_MK="$(pwd)/native/parakeet_c_backend/Application.mk"
+    cp native/parakeet_c_backend/libs/arm64-v8a/libparakeet_c_backend.so jniLibs/arm64-v8a/libparakeet_c_backend.so
+fi
+if [ ! -f "jniLibs/arm64-v8a/libparakeet_c_backend.so" ]; then
+    echo "Error: Missing jniLibs/arm64-v8a/libparakeet_c_backend.so"
     exit 1
 fi
-
-cat > .cargo/config.toml <<EOF
-[target.aarch64-linux-android]
-linker = "$CLANG_BIN/aarch64-linux-android28-clang"
-rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384", "-C", "link-arg=-lc++_shared"]
-
-[env]
-CC_aarch64_linux_android = "$CLANG_BIN/aarch64-linux-android28-clang"
-CXX_aarch64_linux_android = "$CLANG_BIN/aarch64-linux-android28-clang++"
-AR_aarch64_linux_android = "$CLANG_BIN/llvm-ar"
-ORT_LIB_LOCATION = "$ORT_ABS/jni/arm64-v8a"
-ORT_INCLUDE_DIR = "$ORT_ABS/headers"
-ANDROID_NDK_HOME = "$NDK_ABS"
-ANDROID_NDK = "$NDK_ABS"
-BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android = "--sysroot=$NDK_ABS/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
-EOF
-echo ".cargo/config.toml generated."
-
-# --- 1. Build Native (Rust) ---
-echo "--- Building Rust (Release) ---"
-export ANDROID_NDK_HOME="$NDK"
-cargo build --target aarch64-linux-android --release
 
 # --- 2. Compile Java ---
 echo "--- Compiling Java ---"
@@ -176,7 +148,7 @@ if [ -d "build_aab/base_extracted/res" ]; then
 fi
 
 # Libraries
-cp target/aarch64-linux-android/release/libandroid_transcribe_app.so build_aab/base/lib/arm64-v8a/
+cp jniLibs/arm64-v8a/libparakeet_c_backend.so build_aab/base/lib/arm64-v8a/
 cp libs/onnxruntime/jni/arm64-v8a/libonnxruntime.so build_aab/base/lib/arm64-v8a/
 
 # libc++_shared.so

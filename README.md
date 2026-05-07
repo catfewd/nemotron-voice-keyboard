@@ -1,10 +1,10 @@
 # Nemotron Voice Keyboard for Android
 
-An offline, private, on-device voice transcription keyboard and live subtitle application powered by the NVIDIA Nemotron-3 0.6B INT8 model.
+An offline, private, on-device voice transcription keyboard and live subtitle application powered by a native C Parakeet Unified EN 0.6B mixed-C INT8/4 backend (self-contained ONNX pair).
 
 ## Overview
 
-This project provides a seamless voice typing experience for Android users who value privacy and performance. By running the NVIDIA Nemotron model locally on your device, transcription is fast, works without an internet connection, and ensures your voice data never leaves your hardware.
+This project provides a seamless voice typing experience for Android users who value privacy and performance. By running a self-contained Parakeet Unified model locally on your device, transcription is fast, works without an internet connection, and ensures your voice data never leaves your hardware.
 
 ## Features
 
@@ -41,4 +41,9 @@ Download the latest version from the [Releases](https://github.com/catfewd/nemot
 This project is licensed under the MIT License - see the LICENSE file for details.
 
 ---
-Keywords: NVIDIA Nemotron, Android Voice Keyboard, Offline ASR, On-device Speech to Text, Private Dictation, Nemotron-3 0.6B, INT8 Quantization, Rust Android App.
+Keywords: NVIDIA Parakeet Unified, Android Voice Keyboard, Offline ASR, On-device Speech to Text, Private Dictation, Parakeet Unified EN 0.6B, mixed-C INT8/4, Rust Android App.
+
+
+## Backend Architecture
+
+This branch migrates runtime inference to a Java + native C integration. Rust crates are no longer part of the runtime path; the app loads `libparakeet_c_backend.so` directly from `jniLibs`.

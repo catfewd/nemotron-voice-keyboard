@@ -39,7 +39,7 @@ public class LiveSubtitleService extends Service {
         try {
             System.loadLibrary("c++_shared");
             System.loadLibrary("onnxruntime");
-            System.loadLibrary("android_transcribe_app");
+            System.loadLibrary("parakeet_c_backend");
         } catch (UnsatisfiedLinkError e) {
             Log.e(TAG, "Failed to load native libraries", e);
         }
@@ -279,7 +279,7 @@ public class LiveSubtitleService extends Service {
         Log.d(TAG, "Audio loop finished");
     }
 
-    // Called from Rust
+    // Called from native backend
     public void onSubtitleText(String text) {
         mMainHandler.post(() -> {
             if (mSubtitleText != null) {

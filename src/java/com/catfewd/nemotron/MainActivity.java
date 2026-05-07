@@ -25,9 +25,9 @@ public class MainActivity extends Activity implements View.OnClickListener, andr
         }
         
         try {
-            System.loadLibrary("android_transcribe_app");
+            System.loadLibrary("parakeet_c_backend");
         } catch (UnsatisfiedLinkError e) {
-            Log.e(TAG, "FATAL: Failed to load android_transcribe_app: " + e.getMessage());
+            Log.e(TAG, "FATAL: Failed to load parakeet_c_backend: " + e.getMessage());
             throw e;
         }
     }
@@ -92,15 +92,15 @@ public class MainActivity extends Activity implements View.OnClickListener, andr
         } else if (id == R.id.btn_advanced) {
             showAdvancedSettings();
         } else if (id == R.id.text_welcome_subtitle) {
-            openUrl("https://huggingface.co/lokkju/nemotron-speech-streaming-en-0.6b-int8");
+            openUrl("https://huggingface.co/eschmidbauer/parakeet-unified-en-0.6b-c");
         } else if (id == R.id.credit_catfewd) {
             openUrl("https://github.com.catfewd.nemotron-voice-keyboard");
         } else if (id == R.id.credit_altunenes) {
             openUrl("https://github.com/altunenes/parakeet-rs");
         } else if (id == R.id.credit_notune) {
-            openUrl("https://github.com/notune/android_transcribe_app");
+            openUrl("https://github.com/notune/parakeet_c_backend");
         } else if (id == R.id.credit_lokkju) {
-            openUrl("https://huggingface.co/lokkju/nemotron-speech-streaming-en-0.6b-int8");
+            openUrl("https://huggingface.co/eschmidbauer/parakeet-unified-en-0.6b-c");
         } else if (id == R.id.credit_ort) {
             openUrl("https://github.com/pykeio/ort");
         } else if (id == R.id.credit_cpal) {

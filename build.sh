@@ -58,12 +58,15 @@ echo "--- Starting Build ---"
 rm -rf build_manual
 mkdir -p build_manual/gen build_manual/obj build_manual/apk build_manual/lib/arm64-v8a
 
-echo "--- Compiling Rust Code ---"
-SO="target/aarch64-linux-android/release/libandroid_transcribe_app.so"
-if [ -f "$SO" ] && [ "$SO" -nt "src/lib.rs" ] && [ "$SO" -nt "Cargo.toml" ]; then
-    echo "--- Rust .so is up to date, skipping recompile ---"
-else
-    CC=clang cargo build --target aarch64-linux-android --release
+echo "--- Building/using native C backend ---"
+SO="jniLibs/arm64-v8a/libparakeet_c_backend.so"
+if [ -n "${ANDROID_NDK_HOME:-}" ] && [ -x "${ANDROID_NDK_HOME}/ndk-build" ]; then
+    "${ANDROID_NDK_HOME}/ndk-build" NDK_PROJECT_PATH="$(pwd)/native/parakeet_c_backend" APP_BUILD_SCRIPT="$(pwd)/native/parakeet_c_backend/Android.mk" NDK_APPLICATION_MK="$(pwd)/native/parakeet_c_backend/Application.mk"
+    cp native/parakeet_c_backend/libs/arm64-v8a/libparakeet_c_backend.so "$SO"
+fi
+if [ ! -f "$SO" ]; then
+    echo "ERROR: Missing $SO. Build native/parakeet_c_backend with Android NDK, or place a prebuilt .so in jniLibs/arm64-v8a/."
+    exit 1
 fi
 
 echo "--- Compiling Android Resources ---"
@@ -82,7 +85,7 @@ find build_manual/obj -name "*.class" > build_manual/classes.txt
 $D8 --output build_manual/apk --lib "$PLATFORM" @build_manual/classes.txt
 
 echo "--- Packaging APK ---"
-cp jniLibs/arm64-v8a/libandroid_transcribe_app.so build_manual/lib/arm64-v8a/
+cp jniLibs/arm64-v8a/libparakeet_c_backend.so build_manual/lib/arm64-v8a/
 cp jniLibs/arm64-v8a/libonnxruntime.so build_manual/lib/arm64-v8a/
 # Copy libc++_shared.so if present — needed when libonnxruntime.so has a dynamic dependency on it
 [ -f jniLibs/arm64-v8a/libc++_shared.so ] && \
@@ -104,8 +107,8 @@ echo "--- Aligning and Signing APK ---"
 $ZIPALIGN -f -p -v 16 build_manual/apk/unaligned.apk build_manual/apk/aligned.apk
 $APKSIGNER sign --ks "$KEYSTORE" --ks-pass "pass:$STORE_PASS" \
     --key-pass "pass:$KEY_PASS" --ks-key-alias "$KEY_ALIAS" \
-    --out Nemotron_Voice_Keyboard.apk build_manual/apk/aligned.apk
+    --out Nemotron_C_Voice_Keyboard.apk build_manual/apk/aligned.apk
 
 echo "----------------------------------------------"
-echo "SUCCESS: Nemotron_Voice_Keyboard.apk created!"
+echo "SUCCESS: Nemotron_C_Voice_Keyboard.apk created!"
 echo "----------------------------------------------"

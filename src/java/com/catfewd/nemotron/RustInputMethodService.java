@@ -23,7 +23,7 @@ public class RustInputMethodService extends InputMethodService {
         try {
             System.loadLibrary("c++_shared");
             System.loadLibrary("onnxruntime");
-            System.loadLibrary("android_transcribe_app");
+            System.loadLibrary("parakeet_c_backend");
         } catch (UnsatisfiedLinkError e) {
             Log.e(TAG, "Failed to load native libraries", e);
         }
@@ -203,7 +203,7 @@ public class RustInputMethodService extends InputMethodService {
     private native void startRecording();
     private native void stopRecording();
     
-    // Called from Rust
+    // Called from native backend
     public void onStatusUpdate(String status) {
         mainHandler.post(() -> {
             Log.d(TAG, "Status: " + status);
@@ -223,7 +223,7 @@ public class RustInputMethodService extends InputMethodService {
         });
     }
 
-    // Called from Rust
+    // Called from native backend
     public void onPartialResult(String text) {
         mainHandler.post(() -> {
             if (previewView != null && isRecording) {
@@ -259,7 +259,7 @@ public class RustInputMethodService extends InputMethodService {
         }
     }
     
-    // Called from Rust
+    // Called from native backend
     public void onTextTranscribed(String text) {
         mainHandler.post(() -> {
             if (getCurrentInputConnection() != null) {

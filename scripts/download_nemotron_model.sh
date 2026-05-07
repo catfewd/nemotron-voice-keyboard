@@ -2,7 +2,7 @@
 set -euo pipefail
 
 MODEL_DIR="$(cd "$(dirname "$0")/.." && pwd)/assets/nemotron-model"
-REPO="https://huggingface.co/lokkju/nemotron-speech-streaming-en-0.6b-int8/resolve/main"
+REPO="https://huggingface.co/eschmidbauer/parakeet-unified-en-0.6b-c/resolve/main"
 FILES=(
   "encoder.onnx"
   "decoder_joint.onnx"
@@ -11,7 +11,7 @@ FILES=(
 
 mkdir -p "$MODEL_DIR"
 
-echo "Downloading Nemotron 0.6B INT8 streaming model to $MODEL_DIR"
+echo "Downloading Parakeet Unified 0.6B mixed C INT8/4 model to $MODEL_DIR"
 for file in "${FILES[@]}"; do
   url="$REPO/$file?download=1"
   dest="$MODEL_DIR/$file"
